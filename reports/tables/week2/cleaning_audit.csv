@@ -1,0 +1,5 @@
+step,rows,rows_removed,description
+input_rows,181,0,Rows loaded from Week 1 deduplicated dataset.
+drop_missing_required,181,0,Removed rows missing required metadata or text fields.
+filter_text_length,181,0,Applied title and abstract word-count quality filters.
+drop_duplicate_arxiv_ids,181,0,Ensured one row per unique arXiv paper.

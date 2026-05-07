@@ -1,0 +1,8 @@
+metric,value
+raw_query_matches,188.0
+unique_papers,181.0
+unique_primary_categories,24.0
+earliest_year,2020.0
+latest_year,2026.0
+mean_abstract_word_count,182.08
+median_abstract_word_count,178.0

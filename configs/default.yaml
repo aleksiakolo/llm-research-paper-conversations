@@ -1,0 +1,124 @@
+project:
+  name: "Fine-Tuning Language Models for Research Paper Conversations"
+  package_name: "paper_conversations"
+  random_seed: 42
+
+data:
+  raw_dir: "data/raw/arxiv"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+
+arxiv:
+  search_queries:
+    - "large language models"
+    - "retrieval augmented generation"
+    - "question answering"
+    - "scientific document understanding"
+    - "fine tuning language models"
+  max_results_per_query: 40
+
+preprocessing:
+  min_abstract_words: 50
+  max_abstract_words: 500
+  min_title_words: 3
+  train_size: 0.7
+  val_size: 0.15
+  test_size: 0.15
+  random_seed: 42
+
+  text_columns:
+    - title
+    - abstract
+
+  required_columns:
+    - arxiv_id
+    - title
+    - abstract
+    - year
+    - primary_category
+    - paper_url
+
+  columns_to_keep:
+    - arxiv_id
+    - title
+    - abstract
+    - authors
+    - published
+    - updated
+    - year
+    - primary_category
+    - categories
+    - paper_url
+    - pdf_url
+    - abstract_word_count
+    - title_word_count
+    - num_authors
+    - matched_queries
+    - domain_family
+
+retrieval:
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+  top_k: 5
+
+outputs:
+  figures_dir: "reports/figures"
+  tables_dir: "reports/tables"
+  weekly_reports_dir: "reports/weekly"
+
+
+rag_pipeline:
+  retrieval:
+    backend: "tfidf"
+    top_k: 5
+    max_features: 8000
+    ngram_range:
+      - 1
+      - 2
+
+  model_selection:
+    selected_retrieval_model: "TF-IDF baseline with cosine similarity"
+    future_embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+    future_generation_model: "google/flan-t5-small"
+    future_finetuning_method: "LoRA / parameter-efficient fine-tuning"
+
+  demo_queries:
+    - query_id: "q1"
+      query: "How are large language models used for retrieval augmented generation?"
+      expected_keywords:
+        - "large language model"
+        - "retrieval"
+        - "rag"
+
+    - query_id: "q2"
+      query: "What papers discuss hallucination detection in LLMs?"
+      expected_keywords:
+        - "hallucination"
+        - "llm"
+        - "language model"
+
+    - query_id: "q3"
+      query: "Which papers are related to question answering over scientific documents?"
+      expected_keywords:
+        - "question answering"
+        - "scientific"
+        - "document"
+
+    - query_id: "q4"
+      query: "What research uses embeddings or semantic search for retrieval?"
+      expected_keywords:
+        - "embedding"
+        - "semantic search"
+        - "retrieval"
+
+    - query_id: "q5"
+      query: "Which papers discuss fine-tuning or adapting language models?"
+      expected_keywords:
+        - "fine-tuning"
+        - "fine tuning"
+        - "adaptation"
+
+  fine_tuning_data:
+    max_examples_per_split:
+      train: 80
+      validation: 20
+      test: 20

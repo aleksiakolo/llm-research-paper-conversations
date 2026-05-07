@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Environments
+.venv/
+.env
+.llm
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data artifacts
+data/raw/
+data/interim/
+data/processed/
+
+# Model artifacts
+models/
+*.pkl
+*.joblib
+*.pt
+*.bin
+
+# Notebook export artifacts
+notebook.tex
+notebook.pdf
+notebook.log
+notebook.aux
+*_files/
+notebooks/*.html
+
+# Mac / local
+.DS_Store
+EOF
+
+# Logs
+*.log

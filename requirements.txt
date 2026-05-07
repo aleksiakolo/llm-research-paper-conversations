@@ -1,0 +1,16 @@
+pandas
+numpy
+matplotlib
+scikit-learn
+tqdm
+pyyaml
+requests
+feedparser
+beautifulsoup4
+jupyter
+ipykernel
+sentence-transformers
+faiss-cpu
+transformers
+datasets
+torch

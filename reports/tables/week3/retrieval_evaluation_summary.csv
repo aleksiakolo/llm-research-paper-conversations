@@ -1,0 +1,6 @@
+query_id,query,top_1_score,mean_top_k_score,hit_at_1,hit_at_3,hit_at_5,num_relevant_in_top_k
+q1,How are large language models used for retrieval augmented generation?,0.2077,0.1507,True,True,True,5
+q2,What papers discuss hallucination detection in LLMs?,0.198,0.1187,True,True,True,2
+q3,Which papers are related to question answering over scientific documents?,0.2021,0.1637,True,True,True,4
+q4,What research uses embeddings or semantic search for retrieval?,0.1131,0.1068,False,True,True,3
+q5,Which papers discuss fine-tuning or adapting language models?,0.1756,0.1389,False,True,True,4

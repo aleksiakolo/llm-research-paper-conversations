@@ -1,0 +1,4 @@
+split,num_examples,output_file
+train,80,data/processed/conversation_examples_train.jsonl
+validation,20,data/processed/conversation_examples_validation.jsonl
+test,20,data/processed/conversation_examples_test.jsonl
