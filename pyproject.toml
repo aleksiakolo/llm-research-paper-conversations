@@ -1,51 +1,48 @@
-[build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+# Tooling config for the Research Paper Q&A project.
+# This is an application (not a published library), so there is no build-system
+# section — these tables only configure ruff and pytest.
 
 [project]
-name = "paper-conversations"
+name = "research-qa"
 version = "0.1.0"
-description = "A reproducible NLP pipeline for building research-paper conversation datasets, preprocessing papers, and testing retrieval-augmented question answering."
+description = "Research Paper Q&A — comparing RAG, LoRA fine-tuning, and combined approaches on Apple Silicon."
 readme = "README.md"
-requires-python = ">=3.10"
-dependencies = [
-    "pandas",
-    "numpy",
-    "matplotlib",
-    "scikit-learn",
-    "tqdm",
-    "pyyaml",
-    "requests",
-    "feedparser",
-    "beautifulsoup4",
-    "sentence-transformers",
-    "transformers",
-    "datasets",
-    "torch",
-]
-
-[project.optional-dependencies]
-dev = [
-    "pytest",
-    "black",
-    "ruff",
-    "jupyter",
-    "ipykernel",
-    "pre-commit",
-]
-
-[tool.setuptools]
-package-dir = {"" = "src"}
-
-[tool.setuptools.packages.find]
-where = ["src"]
-
-[tool.black]
-line-length = 88
+requires-python = ">=3.11"
 
 [tool.ruff]
-line-length = 88
+line-length = 100
+target-version = "py311"
+# Notebooks are generated artifacts; the venv is third-party code.
+extend-exclude = ["notebooks", ".llm", "data", "faiss_indexes", "models", "results"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
-ignore = ["E501", "E402"]
+select = ["E", "F", "I", "W", "UP", "B", "C4", "SIM"]
+ignore = [
+    "E501",   # line length is enforced by the formatter, not the linter
+    "B008",   # FastAPI deliberately calls functions (Depends/Body) in defaults
+    "SIM105", # contextlib.suppress is not always clearer than try/except/pass
+]
+
+[tool.ruff.lint.per-file-ignores]
+# CLI scripts intentionally insert the repo root on sys.path before importing
+# src.*, which trips the "import not at top of file" rule.
+"cli/*" = ["E402"]
+# Package __init__ files re-export names; unused-import is expected there.
+"src/**/__init__.py" = ["F401"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+    "slow: loads real models (sentence-transformers) — noticeably slower",
+    "integration: touches real services (Ollama, network) — skipped by default in CI",
+]
+# These libraries are chatty; keep test output focused on failures.
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::FutureWarning",
+    "ignore::UserWarning",
+]

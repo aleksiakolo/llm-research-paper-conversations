@@ -1,0 +1,48 @@
+name: CI
+
+# Lint runs anywhere (cheap). Tests run on macOS because the runtime stack is
+# Apple-Silicon-oriented (MLX, faiss-cpu arm64 wheels). The test suite is
+# hermetic — it mocks Ollama, the network, and bert-score — so no external
+# services are required in CI.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ruff
+        run: pip install ruff
+      - name: Ruff lint
+        run: ruff check src cli tests conftest.py
+      - name: Ruff format check
+        run: ruff format --check src cli tests conftest.py
+
+  test:
+    runs-on: macos-latest # Apple Silicon: MLX + faiss-cpu install cleanly
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Run test suite (hermetic — no Ollama/network needed)
+        env:
+          OMP_NUM_THREADS: "1"
+          TOKENIZERS_PARALLELISM: "false"
+        run: pytest -m "not integration" -q

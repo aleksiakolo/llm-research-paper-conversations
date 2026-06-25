@@ -1,0 +1,184 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "id": "patient-003",
+        "name": [
+          {
+            "use": "official",
+            "family": "Davis",
+            "given": ["Eleanor"]
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1942-11-08"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "id": "condition-003",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed",
+              "display": "Confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/icd-10-cm",
+              "code": "H35.32",
+              "display": "Exudative age-related macular degeneration"
+            }
+          ],
+          "text": "Exudative age-related macular degeneration"
+        },
+        "subject": {
+          "reference": "Patient/patient-003"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "medreq-003",
+        "status": "active",
+        "intent": "order",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "1232150",
+              "display": "aflibercept"
+            }
+          ],
+          "text": "Eylea (aflibercept) 2 mg"
+        },
+        "subject": {
+          "reference": "Patient/patient-003"
+        },
+        "dosageInstruction": [
+          {
+            "text": "Eylea (aflibercept) 2 mg intravitreal injection"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-003",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "imaging",
+                "display": "Imaging"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "79795-4",
+              "display": "Optical coherence tomography panel"
+            }
+          ],
+          "text": "OCT macula findings"
+        },
+        "subject": {
+          "reference": "Patient/patient-003"
+        },
+        "valueString": "PED present bilateral, trace SRF right eye, no IRF"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Coverage",
+        "id": "coverage-003",
+        "status": "active",
+        "subscriberId": "1EG4-TE5-MK72",
+        "beneficiary": {
+          "reference": "Patient/patient-003"
+        },
+        "payor": [
+          {
+            "display": "Medicare"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "procedure-003-1",
+        "status": "completed",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.ama-assn.org/go/cpt",
+              "code": "67028",
+              "display": "Intravitreal injection of a pharmacologic agent"
+            }
+          ],
+          "text": "Intravitreal injection of bevacizumab"
+        },
+        "subject": {
+          "reference": "Patient/patient-003"
+        },
+        "performedDateTime": "2023-06-10",
+        "note": [
+          {
+            "text": "Avastin trial"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "procedure-003-2",
+        "status": "completed",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.ama-assn.org/go/cpt",
+              "code": "67028",
+              "display": "Intravitreal injection of a pharmacologic agent"
+            }
+          ],
+          "text": "Intravitreal injection of bevacizumab"
+        },
+        "subject": {
+          "reference": "Patient/patient-003"
+        },
+        "performedDateTime": "2023-09-15",
+        "note": [
+          {
+            "text": "Avastin second dose, inadequate response"
+          }
+        ]
+      }
+    }
+  ]
+}

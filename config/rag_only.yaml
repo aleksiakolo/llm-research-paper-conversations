@@ -1,0 +1,17 @@
+# RAG-only experiment: FAISS retrieval + the BASE Llama 3.2 3B model.
+# No fine-tuning. We point the model at the stock Ollama tag and lean on
+# retrieved context for grounding.
+
+generation:
+  model_name: llama3.2:3b          # stock base model, no adapter
+  temperature: 0.1
+  max_tokens: 512
+  system_prompt: >-
+    You are a research assistant. Use the provided context to answer
+    accurately. If the context does not contain the answer, say so.
+
+index:
+  top_k_retrieval: 5
+
+eval:
+  results_dir: results

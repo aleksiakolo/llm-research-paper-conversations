@@ -1,27 +1,32 @@
+# Pre-commit hooks for this repo. Install once with:
+#   .llm/bin/pre-commit install
+# Run against everything with:
+#   .llm/bin/pre-commit run --all-files
+#
+# Revs are pinned for reproducibility; refresh them with `pre-commit autoupdate`.
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-        exclude: '\.ipynb$'
       - id: end-of-file-fixer
-        exclude: '\.ipynb$'
       - id: check-yaml
       - id: check-toml
-      - id: check-json
-        exclude: '\.ipynb$'
-      - id: check-added-large-files
-        args: ["--maxkb=5000"]
+      - id: check-merge-conflict
       - id: debug-statements
+      - id: mixed-line-ending
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.8.4
+    rev: v0.15.18
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: ["--fix"]
       - id: ruff-format
 
-  - repo: https://github.com/psf/black
-    rev: 24.10.0
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.1
     hooks:
-      - id: black
+      - id: nbstripout

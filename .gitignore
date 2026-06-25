@@ -3,26 +3,65 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Environments
 .venv/
+.llm/
 .env
-.llm
 
 # Jupyter
 .ipynb_checkpoints/
 
-# Data artifacts
-data/raw/
-data/interim/
-data/processed/
+# ---------------------------------------------------------------------------
+# Regenerable artifacts.
+# ---------------------------------------------------------------------------
 
-# Model artifacts
-models/
+# Source documents + derived data
+data/papers/*
+!data/papers/.gitkeep
+data/prior_auth/*
+!data/prior_auth/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/train/*
+!data/train/.gitkeep
+data/eval/*
+!data/eval/.gitkeep
+
+# Source content that IS tracked (not generated): the ophthalmology knowledge
+# base (data/ophthalmology/) and the FHIR patient fixtures (data/fhir_patients/)
+# are committed deliberately — no ignore rule for them.
+
+# FAISS indexes (generated)
+faiss_indexes/papers/*
+!faiss_indexes/papers/.gitkeep
+faiss_indexes/prior_auth/*
+!faiss_indexes/prior_auth/.gitkeep
+faiss_indexes/ophthalmology/*
+!faiss_indexes/ophthalmology/.gitkeep
+
+# Fine-tuned adapters / model artifacts
+models/finetuned_papers/*
+!models/finetuned_papers/.gitkeep
 *.pkl
 *.joblib
 *.pt
 *.bin
+*.safetensors
+*.npz
+
+# Experiment outputs
+results/rag_only/*
+!results/rag_only/.gitkeep
+results/finetune_only/*
+!results/finetune_only/.gitkeep
+results/combined/*
+!results/combined/.gitkeep
+results/comparison/*
+!results/comparison/.gitkeep
 
 # Notebook export artifacts
 notebook.tex
@@ -34,7 +73,8 @@ notebooks/*.html
 
 # Mac / local
 .DS_Store
-EOF
 
 # Logs
 *.log
+models/finetuned_ophthalmology/*
+!models/finetuned_ophthalmology/.gitkeep

@@ -1,16 +1,65 @@
-pandas
-numpy
-matplotlib
-scikit-learn
-tqdm
-pyyaml
-requests
-feedparser
-beautifulsoup4
-jupyter
-ipykernel
-sentence-transformers
-faiss-cpu
-transformers
-datasets
-torch
+# Research Paper Q&A — runtime dependencies.
+# ---------------------------------------------------------------------------
+# Pinned to the versions verified working on Apple Silicon (MacBook Pro M3,
+# macOS, Python 3.12, arm64). The project was originally specified against an
+# older pin set (notably langchain 0.2.x); on this stack langchain resolves to
+# 1.x, which moves the legacy chains into `langchain-classic` and the embeddings
+# into `langchain-huggingface` — both are included below. See README
+# "Environment notes". Dev/test/lint tooling lives in requirements-dev.txt.
+# ---------------------------------------------------------------------------
+
+# --- Core ML / LoRA fine-tuning (Apple Silicon, Metal) ---
+torch==2.11.0
+transformers==5.8.0
+sentence-transformers==5.4.1
+peft==0.19.1
+mlx==0.31.2
+mlx-lm==0.31.3
+
+# --- Retrieval / vector store ---
+faiss-cpu==1.13.2
+numpy==2.4.4
+
+# --- LangChain (1.x; legacy chains/memory live in langchain-classic) ---
+langchain==1.3.10
+langchain-classic==1.0.8
+langchain-community==0.4.2
+langchain-openai==1.3.2
+langchain-huggingface==1.2.2
+
+# --- API ---
+fastapi==0.138.0
+uvicorn==0.49.0
+python-multipart==0.0.32
+
+# --- PDF parsing + scraping ---
+PyMuPDF==1.27.2.3
+arxiv==4.0.0
+requests==2.33.1
+beautifulsoup4==4.14.3
+
+# --- Prior-authorization PDF generation ---
+reportlab==4.1.0
+
+# --- Evaluation metrics ---
+sacrebleu==2.6.0
+rouge-score==0.1.2
+bert-score==0.3.13
+nltk==3.9.4
+
+# --- Data, config, notebooks ---
+pandas==3.0.2
+PyYAML==6.0.3
+python-dotenv==1.2.2
+jupyter==1.1.1
+ipykernel==7.2.0
+nbformat==5.10.4
+matplotlib==3.10.9
+seaborn==0.13.2
+plotly==6.8.0
+scikit-learn==1.8.0
+
+# --- Utilities ---
+tqdm==4.67.3
+rich==15.0.0
+psutil==7.2.2

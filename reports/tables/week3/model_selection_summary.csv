@@ -1,5 +1,0 @@
-component,model_or_method,status,reasoning
-Retrieval baseline,TF-IDF baseline with cosine similarity,Implemented,"Fast, local, reproducible baseline that avoids external model downloads and gives interpretable cosine similarity scores."
-Semantic embedding model,sentence-transformers/all-MiniLM-L6-v2,Planned,A compact sentence-transformer model can improve semantic retrieval beyond keyword overlap.
-Generation model,google/flan-t5-small,Planned,A small instruction-tuned model is suitable for local prototyping of grounded answer generation.
-Fine-tuning method,LoRA / parameter-efficient fine-tuning,Planned,Parameter-efficient fine-tuning is more feasible than full LLM fine-tuning for this project.

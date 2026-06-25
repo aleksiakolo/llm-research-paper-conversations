@@ -1,0 +1,53 @@
+{
+  "experiment": "base",
+  "n": 4,
+  "generation": {
+    "bleu1": 0.282560706401766,
+    "bleu2": 0.11766412071033558,
+    "bleu4": 0.04221098680705367,
+    "rouge1_f": 0.34246676374802265,
+    "rouge1_precision": 0.2835169656666169,
+    "rouge1_recall": 0.43705163043478257,
+    "rouge2_f": 0.06743854139710785,
+    "rougeL_f": 0.19651753923660517,
+    "bertscore_precision": 0.7969220876693726,
+    "bertscore_recall": 0.8148331642150879,
+    "bertscore_f1": 0.8056715130805969,
+    "token_f1": 0.2125226032674497
+  },
+  "rag": {},
+  "efficiency": {
+    "mean_latency_s": 2.6231205463409424,
+    "p95_latency_s": 3.2061939239501953
+  },
+  "raw_predictions": [
+    {
+      "question": "What OCT findings indicate active wet AMD?",
+      "reference": "Active wet (neovascular) AMD on OCT shows exudative signs: intraretinal fluid (IRF), subretinal fluid (SRF), and pigment epithelial detachment (PED). New or increasing fluid, a rising central subfield thickness (CSFT), or fresh subretinal hyperreflective material indicates disease activity and supports continued anti-VEGF dosing on a treat-and-extend schedule.",
+      "prediction": "In patients with wet age-related macular degeneration (AMD), OCT findings that indicate active disease include:\n\n* Intraretinal and subretinal fluid accumulation, particularly in the fovea\n* Neovascularization, characterized by new, fragile blood vessels growing from the choroid into the retina\n* Retinal pigment epithelium (RPE) detachment or atrophy\n* Subretinal hemorrhage\n\nThese findings are often associated with active neovascularization and are indicative of a high risk for vision loss.",
+      "latency": 1.9968781471252441,
+      "contexts": ""
+    },
+    {
+      "question": "When is anti-VEGF therapy indicated for diabetic macular edema?",
+      "reference": "Intravitreal anti-VEGF is first-line for center-involving diabetic macular edema (CI-DME) with vision impairment, typically a central subfield thickness at or above roughly 300-320 microns on spectral-domain OCT with reduced best-corrected visual acuity. Agents include aflibercept (Eylea), ranibizumab (Lucentis), and faricimab (Vabysmo). Non-center-involving DME is usually observed or treated with focal laser.",
+      "prediction": "Anti-vascular endothelial growth factor (anti-VEGF) therapy is indicated for diabetic macular edema (DME) in patients with visual impairment or those who have not responded to other treatments. The American Academy of Ophthalmology recommends anti-VEGF injections as a first-line treatment for DME with moderate to severe vision loss, particularly in patients with center-involving edema. Treatment is typically initiated after a baseline optical coherence tomography (OCT) scan has been performed to assess the extent of retinal thickening and fluid accumulation.",
+      "latency": 2.2198920249938965,
+      "contexts": ""
+    },
+    {
+      "question": "What is the difference between wet and dry AMD?",
+      "reference": "Dry (non-neovascular) AMD accounts for about 85-90 percent of cases and is characterised by drusen and geographic atrophy of the retinal pigment epithelium, progressing slowly. Wet (neovascular) AMD is about 10-15 percent of cases but causes most severe vision loss; it is defined by choroidal neovascularization (CNV), abnormal vessels that leak fluid and blood, and requires prompt intravitreal anti-VEGF treatment.",
+      "prediction": "Dry age-related macular degeneration (AMD) is characterized by the accumulation of drusen, which are yellow deposits composed of lipid and protein material, under the retina. In contrast, wet AMD involves the growth of new, fragile blood vessels that leak fluid and hemorrhage into the macula, causing rapid vision loss.\n\nThe presence of choroidal neovascularization (CNV) is a key distinguishing feature between wet and dry AMD. The development of CNV in wet AMD can be detected using optical coherence tomography (OCT), which shows characteristic features such as subretinal fluid, retinal pigment epithelium detachment, and vascular leakage.\n\nThe treatment for wet AMD typically involves anti-vascular endothelial growth factor (anti-VEGF) therapy with medications like ranibizumab or aflibercept.",
+      "latency": 3.0695180892944336,
+      "contexts": ""
+    },
+    {
+      "question": "What documentation does a payer require for an anti-VEGF prior authorization?",
+      "reference": "Payers typically require a confirmed diagnosis with ICD-10 coding (for example H35.32 for wet AMD), OCT evidence of fluid or edema, the requested drug with CPT and J-codes (67028 for the injection plus the drug J-code), documented best-corrected visual acuity, and for many plans a step-therapy trial of bevacizumab (Avastin) or a stated contraindication. Prior injection history and treatment response support the request.",
+      "prediction": "For prior authorization of anti-VEGF injections (e.g., bevacizumab, ranibizumab, aflibercept), payers typically require comprehensive documentation that includes:\n\n1. Current diagnosis and medical history.\n2. Detailed description of the patient's ocular condition (e.g., diabetic macular edema, age-related macular degeneration).\n3. Current treatment regimen, including any previous anti-VEGF injections.\n4. OCT (Optical Coherence Tomography) findings that demonstrate disease activity or progression.\n5. Specific criteria for prior authorization, such as:\n\t* Disease severity and extent.\n\t* Response to previous treatments.\n\t* Patient's visual acuity and functional status.\n\nThe documentation should be submitted electronically through the payer's designated portal, usually within a specified timeframe (e.g., 7-14 days) before the scheduled treatment.",
+      "latency": 3.2061939239501953,
+      "contexts": ""
+    }
+  ]
+}

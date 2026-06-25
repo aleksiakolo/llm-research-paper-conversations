@@ -1,0 +1,21 @@
+# Research Paper Q&A — local compose stack
+#
+# Ollama runs NATIVELY on the Mac host (`ollama serve`), NOT in Docker, for
+# Apple Silicon / Metal compatibility. The API container reaches it through
+# host.docker.internal, which on macOS resolves to the host machine.
+#
+# Host-mounted volumes let the container read the prebuilt FAISS indexes,
+# fine-tuned adapter, and write results back to the host.
+
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./faiss_indexes:/app/faiss_indexes
+      - ./models:/app/models
+      - ./results:/app/results
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
