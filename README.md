@@ -89,6 +89,25 @@ Results land under `results/<mode>/`; a roll-up is written to
 `results/comparison/`. A gold Q&A set is not shipped, so `run_experiment.py`
 generates a synthetic eval set from the chunks on first run.
 
+## Notebooks
+
+Six notebooks walk through the pipeline; run them in order. They ship with their
+outputs, so the analysis renders without running anything (re-running 03/05/06
+needs a trained adapter — see Fine-tuning).
+
+| | |
+|---|---|
+| `01_data_exploration` | the chunked corpus: sizes, sources, samples |
+| `02_indexing_and_retrieval` | embeddings + FAISS, a retrieval walk-through, a 2-D map |
+| `03_finetuning_process` | base vs fine-tuned, with the real training loss curve |
+| `04_rag_experiment` | grounding answers in retrieved evidence |
+| `05_combined_experiment` | fine-tuning + retrieval together |
+| `06_comparison` | base / RAG / fine-tuned / combined side by side, metric by metric |
+
+```bash
+OMP_NUM_THREADS=1 jupyter notebook   # Kernel -> Restart & Run All
+```
+
 ## Metrics
 
 The evaluator (`src/evaluation/`) reports four families:
@@ -102,9 +121,10 @@ The evaluator (`src/evaluation/`) reports four families:
 
 ```
 config/                base.yaml + per-mode experiment overrides
-data/papers/           arXiv PDFs (committed)
+data/papers/           arXiv PDFs (fetched via cli/scrape.py)
 faiss_indexes/papers/  FAISS index (generated)
 models/finetuned_papers/   LoRA adapter + logs (generated)
+notebooks/             01-06 analysis walkthrough (ship with outputs)
 results/               per-mode evaluation + comparison
 src/
   config.py
