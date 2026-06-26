@@ -30,10 +30,10 @@ finetune:
   lora_alpha: 16.0
   lora_layers: 8
   num_iterations: 1000
-  batch_size: 4
+  batch_size: 2
   learning_rate: 0.0001
   save_every: 100
-  max_seq_length: 512
+  max_seq_length: 384
 
 generation:
   ollama_base_url: http://localhost:11434/v1

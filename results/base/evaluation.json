@@ -1,0 +1,53 @@
+{
+  "experiment": "base",
+  "n": 4,
+  "generation": {
+    "bleu1": 0.33333333333333337,
+    "bleu2": 0.10595400964047867,
+    "bleu4": 0.00992881481879085,
+    "rouge1_f": 0.3679281331769676,
+    "rouge1_precision": 0.3383634617416008,
+    "rouge1_recall": 0.4042498333300759,
+    "rouge2_f": 0.04430755598574303,
+    "rougeL_f": 0.2175299954963844,
+    "bertscore_precision": 0.7998403310775757,
+    "bertscore_recall": 0.7987191677093506,
+    "bertscore_f1": 0.7992615699768066,
+    "token_f1": 0.19361912569413142
+  },
+  "rag": {},
+  "efficiency": {
+    "mean_latency_s": 2.0961304903030396,
+    "p95_latency_s": 2.197032928466797
+  },
+  "raw_predictions": [
+    {
+      "question": "What is low-rank adaptation (LoRA) and why is it efficient?",
+      "reference": "LoRA freezes the pretrained weights and injects a pair of trainable low-rank matrices (A and B) whose product is added to selected weight matrices, so only a small fraction of parameters are updated. This cuts trainable parameters by orders of magnitude and the memory needed for optimizer state, lets the adapter train on a single accelerator, and avoids catastrophic forgetting because the base weights are untouched. The tiny adapter can be merged at inference for no added latency.",
+      "prediction": "Low-Rank Adaptation (LoRA) is a technique used to adapt pre-trained models to new tasks or datasets by reducing the model's weight space while preserving its capacity. LoRA achieves this by selecting a subset of the original weights, typically using a low-rank approximation, and freezing the remaining weights. This approach is efficient because it reduces the computational cost of training and inference, as well as memory requirements, without sacrificing too much accuracy. By retaining only the most important features, LoRA enables fast adaptation to new tasks while leveraging the knowledge gained from the original pre-training task.",
+      "latency": 2.197032928466797,
+      "contexts": ""
+    },
+    {
+      "question": "How does retrieval-augmented generation reduce hallucination?",
+      "reference": "RAG retrieves passages relevant to the query from an external index and conditions generation on that retrieved context rather than relying solely on parametric memory. Grounding the answer in retrieved evidence lets the model cite sources, keeps it current as the corpus is updated without retraining, and measurably reduces unsupported claims on knowledge-intensive tasks. Quality depends on retrieval precision, since irrelevant context can mislead the model.",
+      "prediction": "Retrieval-Augmented Generation (RAG) reduces hallucination by leveraging external knowledge sources to inform the generation process. During training, RAG models are paired with a retriever network that searches for relevant documents or passages in a large corpus, which serves as additional context for the generator. This contextual information helps the generator produce more accurate and grounded outputs, reducing the likelihood of hallucinations. By incorporating external knowledge, RAG mitigates the over-reliance on internal language models' limited training data, thereby improving overall performance and reducing hallucination rates.",
+      "latency": 2.1307969093322754,
+      "contexts": ""
+    },
+    {
+      "question": "What is the trade-off between full fine-tuning and parameter-efficient fine-tuning?",
+      "reference": "Full fine-tuning updates all model weights, giving maximum capacity to fit a new task but at high memory and storage cost and a real risk of catastrophic forgetting. Parameter-efficient methods such as LoRA or adapters update only a small set of added parameters, training far faster and producing a compact artifact while matching full fine-tuning on many tasks. The trade-off is capacity versus cost: full tuning can edge ahead on hard, high-data tasks, while PEFT is the practical default for limited compute.",
+      "prediction": "Full fine-tuning involves training a model from scratch on a specific task using the entire dataset, which can lead to better performance but requires more computational resources and data. In contrast, parameter-efficient fine-tuning uses pre-trained weights as a starting point and only updates a subset of parameters, reducing the need for large amounts of data and computation. This approach often results in slower convergence and potentially lower accuracy compared to full fine-tuning, but can be more practical for resource-constrained scenarios or when high-quality labeled data is scarce.",
+      "latency": 2.008898973464966,
+      "contexts": ""
+    },
+    {
+      "question": "Which factors most affect the quality of a LoRA fine-tune?",
+      "reference": "Quality is driven by the learning rate (often the dominant knob), the adapter rank and which layers it is applied to, the number of training iterations, and above all the quality of the training data. A well-chosen learning rate can make a vanilla LoRA setup competitive, higher rank adds capacity at more cost, and instruction-style supervised pairs teach new facts far better than self-supervised passage continuation, which mainly adapts vocabulary and style.",
+      "prediction": "The quality of a Low-Rank Approximation (LoRA) fine-tune is primarily affected by the choice of basis matrix, learning rate schedule, and batch size. A well-designed basis matrix can significantly impact the performance of the model, as it determines the rank of the approximation and the amount of information retained from the original model. Additionally, a suitable learning rate schedule can help stabilize the training process and prevent overfitting or underfitting. A larger batch size can also improve the stability and efficiency of the fine-tuning process.",
+      "latency": 2.04779314994812,
+      "contexts": ""
+    }
+  ]
+}
