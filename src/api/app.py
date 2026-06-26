@@ -39,6 +39,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 import dataclasses  # noqa: E402
+import re  # noqa: E402
 from typing import Any  # noqa: E402
 
 import requests  # noqa: E402
@@ -220,7 +221,10 @@ def _get_finetuned_client():
             base_model=config.finetune.base_model,
             adapter_path=config.finetune.output_dir,
             temperature=config.generation.temperature,
-            max_tokens=config.generation.max_tokens,
+            # Cap tighter than the base model: the adapter rambles into fake
+            # citations / template questions when given a long budget, so keep
+            # its answers short (clean clinical answers are only 2-4 sentences).
+            max_tokens=min(220, config.generation.max_tokens),
         )
         if client.available():
             state["mlx_client"] = client
@@ -362,6 +366,53 @@ def _build_prompt(context_block: str, history_text: str, question: str) -> str:
     return "\n\n".join(parts)
 
 
+# The LoRA adapter was trained on passage-completion / "what is discussed in X"
+# templates, so a context-first or question-last prompt makes it echo
+# "In the <topic>, the paper discusses..." and ignore the real question. It
+# answers cleanly only when the question LEADS and context/history follow as
+# support — so the MLX (finetune/combined) modes use this layout + a tight
+# system prompt. This mirrors src/demo_compare.build_rag_prompt, validated in
+# the notebooks.
+FINETUNED_SYSTEM_PROMPT = (
+    "You are a clinical ophthalmology assistant. Answer the user's question "
+    "directly and concisely (2-5 sentences) using correct medical terminology — "
+    "disease names, drug names, OCT findings, codes. Do NOT restate or rephrase "
+    "the question. If reference material is provided, base your answer on it. "
+    "Do not add disclaimers or tell the patient to see a specialist."
+)
+
+
+def _build_finetuned_prompt(context_block: str, history_text: str, question: str) -> str:
+    """Question-first prompt for the fine-tuned adapter (see FINETUNED_SYSTEM_PROMPT)."""
+    parts: list[str] = [question]
+    if history_text:
+        parts.append("Earlier conversation (for reference only):\n" + history_text)
+    if context_block:
+        parts.append("Reference material from the ophthalmology knowledge base:\n" + context_block)
+    return "\n\n".join(parts)
+
+
+# The adapter occasionally appends training-data artifacts after a good answer:
+# a fake academic citation, a "References" header, or a dangling template
+# question ("What is the pathophysiology of ...?"). Trim those trailing lines so
+# the chat shows the clean clinical answer only.
+_CITATION_RE = re.compile(r"\b(19|20)\d{2}\b.*\b(journal|et al|doi|vol\.|pp\.|pmid)", re.I)
+_HEADER_RE = re.compile(r"^\s*(references|bibliography|citations?)\b", re.I)
+_TRAILING_Q_RE = re.compile(r"\n+\s*(what|how|why|when|where|which)\b[^\n]*\?\s*$", re.I)
+
+
+def _clean_finetuned_answer(text: str) -> str:
+    """Strip trailing citation / template-question artifacts from a fine-tuned answer."""
+    kept: list[str] = []
+    for line in text.split("\n"):
+        if _CITATION_RE.search(line) or _HEADER_RE.match(line):
+            break  # citation/references mark the start of the junk tail
+        kept.append(line)
+    cleaned = "\n".join(kept).strip()
+    cleaned = _TRAILING_Q_RE.sub("", cleaned).strip()
+    return cleaned or text.strip()
+
+
 # --------------------------------------------------------------------------- #
 # /chat
 # --------------------------------------------------------------------------- #
@@ -393,27 +444,50 @@ def chat(req: ChatRequest):
         if error:
             return JSONResponse(status_code=503, content={"detail": error})
 
-    prompt = _build_prompt(context_block, history_text, req.question)
+    # Out-of-domain guard for the fine-tuned modes: the adapter only knows
+    # ophthalmology, so on a general question (e.g. "fastest F1 car?") it
+    # hallucinates. If nothing relevant is in the KB, route the turn to the base
+    # model, which answers general questions correctly. For combined, an empty
+    # context already signals out-of-domain; for finetune (no retrieval), probe.
+    out_of_domain = False
+    if uses_finetuned:
+        if uses_retrieval:
+            out_of_domain = not context_block
+        else:
+            _, probe_block, _ = _retrieve(req.knowledge_base, req.question)
+            out_of_domain = not probe_block
+    use_finetuned_now = uses_finetuned and not out_of_domain
+
+    # The fine-tuned adapter needs a question-first prompt + tight system prompt
+    # (otherwise it echoes its training template); the base model keeps the
+    # context-first layout that works well for it.
+    if use_finetuned_now:
+        prompt = _build_finetuned_prompt(context_block, history_text, req.question)
+        gen_system_prompt = FINETUNED_SYSTEM_PROMPT
+    else:
+        prompt = _build_prompt(context_block, history_text, req.question)
+        gen_system_prompt = config.generation.system_prompt
 
     # Pick the generator: the fine-tuned MLX model for finetune/combined (when an
-    # adapter exists), otherwise the base model via Ollama.
+    # adapter exists and the question is in-domain), otherwise the base model.
     base_client = state["client"]
     gen_client = base_client
-    if uses_finetuned:
+    if use_finetuned_now:
         ft_client = _get_finetuned_client()
         if ft_client is not None:
             gen_client = ft_client
 
-    answer, latency, _tokens = gen_client.generate(
-        prompt, system_prompt=config.generation.system_prompt
-    )
+    answer, latency, _tokens = gen_client.generate(prompt, system_prompt=gen_system_prompt)
 
     # If the fine-tuned model erred, fall back to the base model so the demo
     # never surfaces an error string.
-    if uses_finetuned and gen_client is not base_client and answer.startswith("<error"):
-        answer, latency, _tokens = base_client.generate(
-            prompt, system_prompt=config.generation.system_prompt
-        )
+    if gen_client is not base_client and answer.startswith("<error"):
+        answer, latency, _tokens = base_client.generate(prompt, system_prompt=gen_system_prompt)
+        gen_client = base_client
+
+    # Trim the adapter's trailing citation / template-question artifacts.
+    if gen_client is not base_client:
+        answer = _clean_finetuned_answer(answer)
 
     # Persist this turn so the next request sees it.
     memory.chat_memory.add_user_message(req.question)

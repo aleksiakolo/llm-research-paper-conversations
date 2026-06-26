@@ -1,28 +1,52 @@
-# Visentia — Ophthalmology Assistant & Prior Authorization
+# Local-First RAG + Fine-Tuning Comparison Pipeline
 
-A local-first ophthalmology AI platform for **Visentia** ("Intelligence Powered
-Eye Care") with **two demo surfaces**:
+A reproducible, **fully on-device** NLP pipeline that compares three answer-generation
+approaches — **RAG-only**, **Fine-tuned-only**, and **Combined** — over any
+configurable knowledge base. Point it at a corpus, chunk + embed + index it, fine-tune
+a small local model with LoRA, and benchmark retrieval, generation, grounding, and
+efficiency side by side.
 
-1. **Ophthalmology Assistant** (`/chatbot`) — a conversational Q&A assistant over
-   a retinal-care knowledge base, with **server-side conversation memory** and a
-   three-way answer engine (**RAG**, **Fine-tuned**, **Combined**).
-2. **Prior Authorization** (`/prior-auth`) — reads **FHIR R4** patient records,
-   drafts a payer-specific prior-auth letter, scores the coverage criteria
-   (green / amber / red), and exports a clinical **PDF**.
+Everything runs locally: embeddings, the vector store, fine-tuning, and inference.
+Nothing leaves the machine — which makes the pipeline reproducible, offline-capable,
+and safe for sensitive corpora.
 
-Under the hood it compares three answer-generation approaches — **RAG-only**,
-**Fine-tuned-only**, and **Combined** — over configurable knowledge bases:
+## From research-paper conversations to a domain-agnostic pipeline
 
-- **KB1 — `ophthalmology`** (default): a curated retinal-care knowledge base (AMD,
-  diabetic retinopathy / DME, glaucoma, OCT findings, anti-VEGF drugs, prior auth,
-  ICD-10 / CPT coding, payer criteria) shipped as text in `data/ophthalmology/`.
-- **KB2 — `prior_auth`** / **`papers`**: prior-authorization PDFs, or the original
-  arXiv research corpus, for the same three-way comparison.
+This project started as **"Fine-Tuning Language Models for Research Paper
+Conversations"** — a staged pipeline for question answering, summarization, and
+retrieval over **arXiv research papers** (scrape metadata + PDFs, embed abstracts,
+build a semantic retrieval baseline, prototype a paper-conversation system).
 
-Because clinical and prior-authorization documents are PHI-adjacent, **every
-component runs on-device** — embeddings, the vector store, fine-tuning, and
-inference. Nothing leaves the machine. See the HIPAA posture notes in
-[`ARCHITECTURE.md`](./ARCHITECTURE.md).
+It has since been **generalized into a domain-agnostic engine**:
+
+- **The domain became configurable.** The same scrape → chunk → embed → index →
+  fine-tune → evaluate pipeline now runs over **any knowledge base** selected with a
+  `--kb` flag. The original arXiv research corpus lives on as the `papers` KB; a
+  curated `ophthalmology` KB was added as a worked clinical example.
+- **A document workflow was added.** Beyond conversational Q&A, the pipeline gained a
+  **prior-authorization** workflow that reads structured records, drafts a
+  document, scores criteria, and exports a **PDF** — showing the same retrieval +
+  generation core driving a structured, form-like task rather than chat.
+- **It was productized.** The ophthalmology KB and the prior-auth
+  workflow are packaged into a concrete reference application — see
+  [**Visentia**](#visentia--the-reference-application) at the end.
+
+Under the hood the engine is unchanged across domains: configurable KBs, three answer
+engines, on-device serving, and a four-family evaluation harness.
+
+### Knowledge bases
+
+The same pipeline supports multiple knowledge bases for the RAG-vs-fine-tuning
+comparison, each selected with `--kb <name>`:
+
+- **`papers`** — the original arXiv research corpus (metadata + PDFs via `cli/scrape.py`).
+- **`ophthalmology`** — a curated retinal-care KB (AMD, diabetic retinopathy / DME,
+  glaucoma, OCT findings, anti-VEGF drugs, ICD-10 / CPT coding, payer criteria),
+  shipped as text in `data/ophthalmology/` so it works with no scraping. Used by the
+  Visentia demo.
+- **`prior_auth`** — prior-authorization PDFs (drop files into `data/prior_auth/`).
+
+### Stack
 
 The reference target is a **MacBook Pro M3 Pro (18 GB, Apple Silicon)**:
 
@@ -40,9 +64,11 @@ There is **no CUDA** and **no bitsandbytes** anywhere in this project.
 
 ## Quick Start
 
-Five commands to get both demos running. (Install [Ollama](https://ollama.com)
-natively on the Mac host first.) The ophthalmology knowledge base and FHIR
-patient fixtures ship in the repo, so there is nothing to scrape.
+Five commands to get the API + UI running. (Install [Ollama](https://ollama.com)
+natively on the Mac host first.) The `ophthalmology` knowledge base and the FHIR
+patient fixtures ship in the repo, so there is nothing to scrape — it makes the most
+convenient runnable example; swap `--kb papers` (after scraping) for the research
+corpus or `--kb prior_auth` for your own PDFs.
 
 ```bash
 ollama pull llama3.2:3b && ollama serve                       # 1. serve Llama 3.2 3B locally
@@ -56,13 +82,6 @@ open http://localhost:8000/chatbot                            # 5. open the assi
 > Run `ollama serve` in its own terminal (it blocks). On first launch the API
 > downloads the `all-MiniLM-L6-v2` embedding model (~80 MB). `OMP_NUM_THREADS=1`
 > keeps faiss-cpu + torch from contending for OpenMP threads on macOS.
-
-### The two demo apps
-
-| Route | What it does |
-| ----- | ------------ |
-| **`/chatbot`** | Ophthalmology Q&A. Switch between **RAG / Fine-tuned / Combined**; follow-up questions work (server-side session memory); ophthalmology questions are grounded in retrieved context with sources, general questions are answered from the model's knowledge, and out-of-scope patient specifics are politely declined. |
-| **`/prior-auth`** | Pick a FHIR patient → set an injection date → **Generate**. Produces a payer-specific letter, a green/amber/red criteria checklist (e.g. Medicare step-therapy review), and an **Approve & Download PDF** clinical document. |
 
 ---
 
@@ -98,9 +117,9 @@ APIs**, not exact versions, so the newer resolution works.
 
 ## Knowledge base
 
-The default `ophthalmology` KB ships in the repo (`data/ophthalmology/`), so the
-Quick Start works with no scraping. To refresh or expand it, harvest a
-medical/insurance corpus from trusted public sources (Wikipedia plain-text
+Pick any knowledge base with `--kb <name>`. The `ophthalmology` KB ships in the repo
+(`data/ophthalmology/`), so the Quick Start works with no scraping. To refresh or
+expand a KB, harvest a corpus from trusted public sources (Wikipedia plain-text
 extracts + arXiv abstracts) and re-index:
 
 ```bash
@@ -108,14 +127,16 @@ python cli/scrape.py --kb ophthalmology          # → data/ophthalmology/*.txt 
 OMP_NUM_THREADS=1 python cli/build_index.py --kb ophthalmology --rebuild
 ```
 
-The scraper pulls retinal-disease, anti-VEGF, OCT, prior-auth, step-therapy,
-Medicare, and formulary topics. All parsing, embedding, indexing, and inference
-happen **on-device** — nothing leaves the machine.
+The three configured KBs:
 
-**Alternate KBs.** The same pipeline supports two more knowledge bases for the
-RAG-vs-fine-tuning comparison: `papers` (arXiv PDFs via `cli/scrape.py --kb papers`)
-and `prior_auth` (drop PDFs into `data/prior_auth/`). Build either with
-`python cli/build_index.py --kb <name> --rebuild`.
+- **`papers`** — the original arXiv research corpus (`cli/scrape.py --kb papers` pulls PDFs).
+- **`ophthalmology`** — curated retinal-disease, anti-VEGF, OCT, prior-auth,
+  step-therapy, Medicare, and formulary topics (ships in the repo).
+- **`prior_auth`** — drop prior-authorization PDFs into `data/prior_auth/`.
+
+Build any of them with `python cli/build_index.py --kb <name> --rebuild`. All
+parsing, embedding, indexing, and inference happen **on-device** — nothing leaves the
+machine.
 
 ---
 
@@ -136,11 +157,11 @@ python cli/plot_training.py        # → results/training_curves.png
 ```
 
 - Training data lands in `data/train/` (train/valid JSONL).
-- The **LoRA adapter** lands in `models/finetuned_ophthalmology/` (adapter weights
+- The **LoRA adapter** lands in `models/finetuned_<kb>/` (adapter weights
   only, ~14 MB — not a full model copy), alongside `training_log.txt` and
   `training_losses.json`.
 - The adapter is served by `MLXClient` (`src/generation/mlx_client.py`): the
-  chatbot's **Fine-tuned** and **Combined** modes load it on first use, while
+  **Fine-tuned** and **Combined** modes load it on first use, while
   **RAG/Base** use the base model via Ollama. If no adapter is present, those
   modes fall back to the base model automatically.
 
@@ -185,7 +206,7 @@ Score a single experiment:
 OMP_NUM_THREADS=1 python cli/evaluate.py --experiment rag_only
 ```
 
-> An ophthalmology evaluation set (gold Q&A pairs) is not yet included, so the
+> A domain evaluation set (gold Q&A pairs) is not yet included, so the
 > comparison notebooks fall back to clearly-labeled illustrative examples until
 > you add one and run the experiments above.
 
@@ -208,7 +229,7 @@ notebooks/01_data_exploration   ...   notebooks/06_comparison   notebooks/07_pip
 They walk from raw-data exploration → indexing & retrieval → fine-tuning (with the
 **real train/validation loss curve**) → the cross-approach comparison → a
 full-system pipeline diagram. Every notebook is written for a non-technical
-clinical reader and runs end-to-end with no Ollama required. Re-running
+reader and runs end-to-end with no Ollama required. Re-running
 `create_notebooks.py` regenerates all seven from source.
 
 ---
@@ -236,9 +257,9 @@ research_qa/                     (repo root)
 │   ├── finetune_only.yaml
 │   └── combined.yaml
 ├── data/
-│   ├── ophthalmology/          # KB1 source: ophthalmology_knowledge.txt (tracked)
+│   ├── ophthalmology/          # ophthalmology KB source: ophthalmology_knowledge.txt (tracked)
 │   ├── fhir_patients/          # 5 FHIR R4 patient bundles (tracked fixtures)
-│   ├── papers/                 # scraped arXiv PDFs (KB)
+│   ├── papers/                 # scraped arXiv PDFs (original research KB)
 │   ├── prior_auth/             # drop prior-auth PDFs here (KB)
 │   ├── processed/              # cleaned + chunked text (generated)
 │   ├── train/                  # JSONL training examples
@@ -388,9 +409,10 @@ The on-device cost of serving.
   quickly, produces a tiny ~14 MB adapter, and **avoids catastrophic
   forgetting** of the base model's general capabilities.
 
-- **Why FAISS, local** — keeping the vector store **on-device** is the HIPAA-safe
-  choice for a healthcare company: **PHI never leaves the machine**. `faiss-cpu`
-  is more than fast enough for thousands of chunks and needs no external service.
+- **Why FAISS, local** — keeping the vector store **on-device** keeps the corpus
+  private, the pipeline reproducible, and serving free of external dependencies.
+  `faiss-cpu` is more than fast enough for thousands of chunks and needs no
+  external service.
 
 - **Why 500 / 100 chunking** — chunks of ~500 tokens with ~100-token overlap is
   an empirical sweet spot: **too small** loses surrounding context and answers
@@ -406,3 +428,30 @@ The on-device cost of serving.
   production serving path** (structured generation, prefix caching, higher
   throughput) — because both expose an OpenAI-compatible `/v1` API, swapping them
   requires only a base-URL change. See [`ARCHITECTURE.md`](./ARCHITECTURE.md).
+
+---
+
+## Visentia — the reference application
+
+**Visentia** ("Intelligence Powered Eye Care") is the concrete healthcare
+application built on top of the general pipeline above. It runs the `ophthalmology`
+knowledge base through the same RAG / Fine-tuned / Combined engine and exposes **two
+demo surfaces**:
+
+1. **Ophthalmology Assistant** (`/chatbot`) — a conversational Q&A assistant over the
+   retinal-care knowledge base, with **server-side conversation memory** and the
+   three-way answer engine (**RAG**, **Fine-tuned**, **Combined**).
+2. **Prior Authorization** (`/prior-auth`) — reads **FHIR R4** patient records,
+   drafts a payer-specific prior-auth letter, scores the coverage criteria
+   (green / amber / red), and exports a clinical **PDF**.
+
+| Route | What it does |
+| ----- | ------------ |
+| **`/chatbot`** | Ophthalmology Q&A. Switch between **RAG / Fine-tuned / Combined**; follow-up questions work (server-side session memory); ophthalmology questions are grounded in retrieved context with sources, general questions are answered from the model's knowledge, and out-of-scope patient specifics are politely declined. |
+| **`/prior-auth`** | Pick a FHIR patient → set an injection date → **Generate**. Produces a payer-specific letter, a green/amber/red criteria checklist (e.g. Medicare step-therapy review), and an **Approve & Download PDF** clinical document. |
+
+**Why on-device matters here.** Because clinical and prior-authorization documents
+are PHI-adjacent, the local-first design is also a **HIPAA-safe** posture: embeddings,
+the vector store, fine-tuning, and inference all run on the machine, so **PHI never
+leaves the device**. See the HIPAA posture notes in
+[`ARCHITECTURE.md`](./ARCHITECTURE.md).
