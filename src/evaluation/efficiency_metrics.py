@@ -1,18 +1,4 @@
-"""
-src/evaluation/efficiency_metrics.py
-====================================
-Latency, throughput, and memory measurements for the generation stack.
-
-Why this exists:
-    A model that answers well but takes ten seconds per query is unusable in a
-    conversation. Quality metrics live elsewhere; this module captures the cost
-    side — wall-clock latency (mean and tail percentiles), tokens-per-second
-    throughput, and process memory — so we can compare a base model against a
-    fine-tuned or quantized one on the same footing.
-
-    measure_latency is tolerant of two generate_fn shapes so callers don't have to
-    instrument timing themselves if their function already returns it.
-"""
+"""Latency, throughput, and memory measurements for the generation stack."""
 
 import os
 import time
@@ -22,11 +8,6 @@ import psutil
 
 
 def measure_latency(generate_fn, prompts) -> dict:
-    """Run generate_fn over prompts and summarize latency and throughput.
-
-    generate_fn(prompt) may return (answer, elapsed, tokens) or just an answer;
-    in the latter case we time the call ourselves and count whitespace tokens.
-    """
     latencies = []
     token_counts = []
 
@@ -39,13 +20,12 @@ def measure_latency(generate_fn, prompts) -> dict:
 
 
 def _run_one(generate_fn, prompt):
-    """Call generate_fn for one prompt; return (elapsed_seconds, token_count)."""
     start = time.perf_counter()
     result = generate_fn(prompt)
     self_timed = time.perf_counter() - start
 
-    # If the function already reports timing/tokens, trust it; otherwise fall back
-    # to our own measurement and a whitespace token count.
+    # generate_fn may already report (answer, elapsed, tokens); otherwise time it
+    # ourselves and fall back to a whitespace token count.
     if isinstance(result, tuple):
         answer, elapsed, tokens = result
         return elapsed, tokens
@@ -53,7 +33,6 @@ def _run_one(generate_fn, prompt):
 
 
 def _summarize_latency(latencies, token_counts) -> dict:
-    """Aggregate per-call latencies and token counts into summary statistics."""
     if not latencies:
         print("[efficiency] No prompts measured; returning zeros.")
         return {
@@ -68,7 +47,6 @@ def _summarize_latency(latencies, token_counts) -> dict:
     latencies = np.array(latencies, dtype=float)
     mean_latency = float(np.mean(latencies))
     mean_tokens = float(np.mean(token_counts))
-    # Throughput from the per-call means; guard the degenerate zero-latency case.
     tps = mean_tokens / mean_latency if mean_latency > 0 else 0.0
 
     return {
@@ -82,8 +60,7 @@ def _summarize_latency(latencies, token_counts) -> dict:
 
 
 def get_memory_usage() -> dict:
-    """Return this process's resident and virtual memory in megabytes."""
     process = psutil.Process(os.getpid())
     mi = process.memory_info()
-    # Use decimal megabytes (1e6) to match how RAM is usually reported in reports.
+    # Decimal megabytes (1e6) to match how RAM is normally reported.
     return {"rss_mb": mi.rss / 1e6, "vms_mb": mi.vms / 1e6}

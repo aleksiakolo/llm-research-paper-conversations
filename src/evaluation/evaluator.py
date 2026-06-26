@@ -1,19 +1,4 @@
-"""
-src/evaluation/evaluator.py
-===========================
-The orchestrator that runs a full evaluation of one experiment end to end.
-
-Why this exists:
-    The individual metric modules each answer one narrow question. This module is
-    the conductor: given a set of Q&A pairs and either a LangChain RetrievalQA
-    chain or a plain callable, it drives generation, gathers predictions /
-    references / contexts / latencies, runs every metric family over them, writes
-    a single evaluation.json, and prints a readable scoreboard.
-
-    It is deliberately tolerant of how the answer arrives (chain.invoke vs. a
-    callable returning a tuple or bare string) so callers can plug in a base
-    model, a fine-tuned model, or a full RAG chain without changing this file.
-"""
+"""Runs a full evaluation of one experiment end to end."""
 
 import json
 import os
@@ -36,11 +21,6 @@ from src.evaluation.rag_metrics import (
 
 
 def run_full_evaluation(config, experiment_name, qa_pairs, chain_or_fn) -> dict:
-    """Generate answers for qa_pairs, score every metric family, and persist them.
-
-    chain_or_fn is either a LangChain-style object with .invoke or a callable; in
-    both cases we normalize its output to (answer, latency, context_chunks).
-    """
     print(f"[evaluator] Running '{experiment_name}' over {len(qa_pairs)} Q&A pairs...")
 
     collected = _generate_all_answers(qa_pairs, chain_or_fn)
@@ -64,7 +44,6 @@ def run_full_evaluation(config, experiment_name, qa_pairs, chain_or_fn) -> dict:
 
 
 def _generate_all_answers(qa_pairs, chain_or_fn) -> dict:
-    """Produce an answer for each pair and gather the per-item data we need."""
     predictions, references, latencies = [], [], []
     contexts_joined, chunk_lists, raw = [], [], []
 
@@ -101,8 +80,6 @@ def _generate_all_answers(qa_pairs, chain_or_fn) -> dict:
 
 def _get_answer(chain_or_fn, question):
     """Return (answer, elapsed_seconds, context_chunks) from chain or callable."""
-    # LangChain RetrievalQA exposes .invoke({"query": ...}); we time the call and
-    # pull both the answer text and the source-document page contents.
     if hasattr(chain_or_fn, "invoke"):
         start = time.perf_counter()
         res = chain_or_fn.invoke({"query": question})
@@ -112,8 +89,6 @@ def _get_answer(chain_or_fn, question):
         context_chunks = [doc.page_content for doc in source_docs]
         return answer, elapsed, context_chunks
 
-    # Otherwise it's a plain callable that may return a 3-tuple, a 2-tuple, or a
-    # bare answer string. Normalize all three to a common shape.
     start = time.perf_counter()
     result = chain_or_fn(question)
     self_timed = time.perf_counter() - start
@@ -121,7 +96,7 @@ def _get_answer(chain_or_fn, question):
 
 
 def _normalize_callable_result(result, self_timed):
-    """Coerce a callable's varied return shapes into (answer, elapsed, chunks)."""
+    # A callable may return a 3-tuple, a 2-tuple, or a bare answer string.
     if isinstance(result, tuple):
         if len(result) == 3:
             answer, elapsed, context_chunks = result
@@ -129,12 +104,10 @@ def _normalize_callable_result(result, self_timed):
         if len(result) == 2:
             answer, elapsed = result
             return answer, elapsed, []
-    # Bare string (or anything else): time it ourselves, no context available.
     return result, self_timed, []
 
 
 def _compute_generation_metrics(config, collected) -> dict:
-    """Run all reference-based generation metrics and merge them into one dict."""
     predictions = collected["predictions"]
     references = collected["references"]
 
@@ -150,10 +123,9 @@ def _compute_generation_metrics(config, collected) -> dict:
 
 
 def _compute_rag_metrics(collected):
-    """Compute grounding metrics when any context was retrieved, else None."""
     contexts_joined = collected["contexts_joined"]
-    # If no item produced context (e.g. a no-retrieval base model), grounding
-    # metrics are meaningless, so we report null rather than misleading zeros.
+    # No retrieved context (e.g. a no-retrieval base model) means grounding is
+    # undefined, so report null rather than misleading zeros.
     if not any(contexts_joined):
         return None
 
@@ -166,7 +138,6 @@ def _compute_rag_metrics(collected):
 
 
 def _compute_efficiency(latencies) -> dict:
-    """Summarize collected per-item latencies into mean and p95 seconds."""
     if not latencies:
         return {"mean_latency_s": 0.0, "p95_latency_s": 0.0}
     latencies = np.array(latencies, dtype=float)
@@ -177,7 +148,6 @@ def _compute_efficiency(latencies) -> dict:
 
 
 def _save_results(config, experiment_name, results) -> None:
-    """Persist the results dict to results/{experiment_name}/evaluation.json."""
     out_dir = f"{config.eval.results_dir}/{experiment_name}"
     os.makedirs(out_dir, exist_ok=True)
     out_path = f"{out_dir}/evaluation.json"
@@ -187,13 +157,10 @@ def _save_results(config, experiment_name, results) -> None:
 
 
 def print_evaluation_summary(results) -> None:
-    """Print an aligned scoreboard of headline metrics, using 'n/a' for missing."""
     generation = results.get("generation", {})
     rag = results.get("rag") or {}
     efficiency = results.get("efficiency", {})
 
-    # (label, value) rows; pulling each value defensively so a partial run still
-    # prints a clean table instead of raising a KeyError.
     rows = [
         ("BLEU-1", generation.get("bleu1")),
         ("BLEU-4", generation.get("bleu4")),

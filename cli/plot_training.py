@@ -1,17 +1,10 @@
-"""
-cli/plot_training.py
-====================
-Plot LoRA train + validation loss over iterations from a training log.
+"""Plot LoRA train + validation loss over iterations from a training log.
 
-Why it exists:
-    Turns an mlx-lm training log (live or final) into a single train/validation
-    loss-over-iterations figure. Works mid-training (point it at the streaming log)
-    or after training (defaults to the adapter's persisted training_log.txt).
+Works mid-training (point --log at the streaming log) or after training (defaults
+to the adapter's persisted training_log.txt).
 
-Usage:
-    python cli/plot_training.py                          # adapter's training_log.txt
-    python cli/plot_training.py --log /tmp/finetune_ophth.log
-    python cli/plot_training.py --out results/training_curves.png
+    python cli/plot_training.py
+    python cli/plot_training.py --log /tmp/finetune.log --out results/training_curves.png
 """
 
 import argparse
@@ -25,7 +18,6 @@ from src.finetuning.loss_plot import parse_training_log, plot_training_curves
 
 
 def main() -> None:
-    """Parse args, read the training log, and render the loss-over-iters figure."""
     parser = argparse.ArgumentParser(description="Plot LoRA train/val loss over iterations.")
     parser.add_argument("--config", default="config/base.yaml")
     parser.add_argument(

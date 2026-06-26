@@ -1,21 +1,4 @@
-"""
-src/evaluation/create_eval_data.py
-==================================
-Build the evaluation Q&A set used by the evaluator.
-
-Why this exists:
-    Evaluation needs questions with known-good answers. We get them from two
-    sources and merge them:
-      - MANUAL_QA_PAIRS: hand-written conceptual questions with curated reference
-        answers. These test whether the system explains the core ideas correctly
-        and are stable across re-indexing (no chunk ids attached).
-      - template pairs: auto-generated from real chunks so the eval set scales and
-        stays tied to the actual corpus, and so retrieval has ground-truth chunk
-        ids to score against.
-
-    Keeping the manual set in code (not a data file) means the conceptual ground
-    truth is reviewable in version control alongside the metrics that consume it.
-"""
+"""Build the evaluation Q&A set used by the evaluator."""
 
 import json
 import os
@@ -23,10 +6,9 @@ import random
 
 from src.indexing.chunker import load_chunks
 
-# Hand-curated conceptual questions. Reference answers are intentionally short
-# (1-3 sentences) so surface-overlap metrics aren't punishing a correct-but-long
-# generation. These carry no relevant_chunk_ids — they grade the answer, not
-# retrieval — so the evaluator treats their relevant set as empty.
+# Reference answers are kept short so surface-overlap metrics don't penalize a
+# correct-but-long generation. These carry no relevant_chunk_ids: they grade the
+# answer, not retrieval.
 MANUAL_QA_PAIRS = [
     {
         "question": "What is retrieval augmented generation and why does it reduce hallucination?",
@@ -112,21 +94,14 @@ MANUAL_QA_PAIRS = [
 
 
 def generate_eval_data(chunks_path, output_path, n_template=20):
-    """Combine template Q&A built from real chunks with MANUAL_QA_PAIRS and save.
-
-    Reads chunks from chunks_path, samples up to n_template of them into template
-    questions tied to their chunk_id, appends the manual pairs, and writes the
-    merged list as JSON to output_path. If the chunk file is missing, only the
-    manual pairs are written.
-    """
+    """Merge template Q&A built from real chunks with MANUAL_QA_PAIRS and save as JSON."""
     chunks = load_chunks(chunks_path)
 
     template_pairs = _build_template_pairs(chunks, n_template)
     if not template_pairs:
         print("[eval-data] No chunks available; saving manual pairs only.")
 
-    # Manual pairs grade answer quality, not retrieval, so they get an empty
-    # relevant set. We copy them so we never mutate the module-level constant.
+    # Copy so we never mutate the module-level constant.
     manual_pairs = []
     for pair in MANUAL_QA_PAIRS:
         record = dict(pair)
@@ -144,14 +119,12 @@ def generate_eval_data(chunks_path, output_path, n_template=20):
 
 
 def _build_template_pairs(chunks, n_template):
-    """Build up to n_template Q&A pairs from a random sample of chunks."""
     if not chunks:
         return []
 
     sample = random.sample(chunks, min(n_template, len(chunks)))
     pairs = []
     for chunk in sample:
-        # Ask about the section if we have one, otherwise about the source paper.
         if chunk.section:
             question = f"What does the {chunk.section} section discuss?"
         else:
@@ -160,8 +133,6 @@ def _build_template_pairs(chunks, n_template):
         pairs.append(
             {
                 "question": question,
-                # First ~300 chars give a faithful, bounded gold answer drawn
-                # straight from the chunk the question is about.
                 "reference_answer": chunk.text[:300],
                 "category": "template",
                 "relevant_chunk_ids": [chunk.chunk_id],
@@ -171,7 +142,6 @@ def _build_template_pairs(chunks, n_template):
 
 
 def _save_pairs(pairs, output_path):
-    """Write the Q&A list to output_path as JSON, creating the parent dir."""
     parent = os.path.dirname(output_path)
     if parent:
         os.makedirs(parent, exist_ok=True)

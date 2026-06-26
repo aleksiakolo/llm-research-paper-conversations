@@ -1,17 +1,4 @@
-"""
-src/finetuning/loss_plot.py
-===========================
-Parse an mlx-lm LoRA training log and plot train + validation loss over iters.
-
-Why this exists:
-    mlx-lm streams two kinds of loss lines while training:
-      - "Iter 10: Train loss 1.958, Learning Rate ..., It/sec ..."   (every steps_per_report)
-      - "Iter 100: Val loss 2.111, Val took 1.234s"                   (every steps_per_eval)
-    Both carry an explicit iteration number, so we parse them directly from the
-    log (ground truth, no cadence guessing) into aligned (iter, loss) series and
-    render a single figure. This works on a partial log mid-training and on the
-    final training_log.txt the trainer persists into the adapter directory.
-"""
+"""Parse an mlx-lm LoRA training log and plot train + validation loss over iterations."""
 
 import os
 import re
@@ -21,11 +8,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-# Explicit iteration numbers for both series — parse them rather than assume cadence.
+# mlx-lm prints an explicit iteration number on every loss line, so parse it
+# directly rather than inferring the report/eval cadence.
 _TRAIN_RE = re.compile(r"Iter\s+(\d+):\s*Train loss\s+([\d.]+)")
 _VAL_RE = re.compile(r"Iter\s+(\d+):\s*Val loss\s+([\d.]+)")
 
-# Visentia palette.
 _TEAL = "#1D9E75"
 _NAVY = "#1B2E4B"
 _AMBER = "#EF9F27"
@@ -33,7 +20,6 @@ _GRID = "#E5E7EB"
 
 
 def parse_training_log(log_path: str) -> dict:
-    """Return {train_iters, train_losses, val_iters, val_losses} parsed from a log file."""
     out = {"train_iters": [], "train_losses": [], "val_iters": [], "val_losses": []}
     if not os.path.exists(log_path):
         return out
@@ -52,7 +38,6 @@ def parse_training_log(log_path: str) -> dict:
 
 
 def plot_training_curves(parsed: dict, out_path: str, title: str = "LoRA fine-tuning loss") -> bool:
-    """Plot train + validation loss over iterations; return True if anything was drawn."""
     train_i, train_l = parsed.get("train_iters", []), parsed.get("train_losses", [])
     val_i, val_l = parsed.get("val_iters", []), parsed.get("val_losses", [])
     if not train_l and not val_l:
@@ -75,7 +60,6 @@ def plot_training_curves(parsed: dict, out_path: str, title: str = "LoRA fine-tu
             markersize=6,
             label="Validation loss (every 100 iters)",
         )
-        # Annotate the best (lowest) validation loss.
         best = min(range(len(val_l)), key=lambda k: val_l[k])
         ax.annotate(
             f"best val {val_l[best]:.3f} @ iter {val_i[best]}",

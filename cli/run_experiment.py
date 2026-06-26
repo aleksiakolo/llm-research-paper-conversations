@@ -1,7 +1,4 @@
-"""
-cli/run_experiment.py
-=====================
-Run one or all three Q&A experiments and score them.
+"""Run one or all three Q&A experiments and score them.
 
 The three approaches under comparison:
     rag_only       FAISS retrieval + base Llama 3.2 3B (no fine-tuning)
@@ -117,7 +114,7 @@ def main() -> None:
         choices=["all", "rag_only", "finetune_only", "combined"],
         default="all",
     )
-    parser.add_argument("--kb", choices=["papers", "prior_auth"], default="papers")
+    parser.add_argument("--kb", default="papers")
     args = parser.parse_args()
 
     base_config = load_config(args.config)
@@ -142,7 +139,7 @@ def main() -> None:
         write_comparison(results, base_config.eval.results_dir)
 
     print("")
-    print(f"Finished. Ran {len(results)} experiment(s). See results/ and notebook 06.")
+    print(f"Finished. Ran {len(results)} experiment(s). See results/.")
 
 
 if __name__ == "__main__":

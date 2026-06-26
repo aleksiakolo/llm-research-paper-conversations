@@ -1,15 +1,9 @@
-"""
-cli/prepare_data.py
-===================
-Turn indexed chunks into MLX chat-format JSONL for LoRA fine-tuning.
+"""Turn indexed chunks into MLX chat-format JSONL for LoRA fine-tuning.
 
-Why it exists:
-    Fine-tuning needs supervised examples, not raw chunks. This script converts
-    each chunk into "continuation" and "section Q&A" training examples and
-    writes train.jsonl / valid.jsonl where mlx_lm.lora expects them.
+Converts each chunk into "continuation" and "section Q&A" training examples and
+writes train.jsonl / valid.jsonl where mlx_lm.lora expects them.
 
-Usage:
-    python cli/prepare_data.py --kb papers
+    python cli/prepare_data.py
 """
 
 import argparse
@@ -24,12 +18,9 @@ from src.indexing.chunker import load_chunks
 
 
 def main() -> None:
-    """Parse args, build training examples from chunks, and save the JSONL splits."""
     parser = argparse.ArgumentParser(description="Build MLX fine-tuning data from chunks.")
     parser.add_argument("--config", default="config/base.yaml")
-    parser.add_argument(
-        "--kb", choices=["ophthalmology", "papers", "prior_auth"], default="ophthalmology"
-    )
+    parser.add_argument("--kb", default="papers")
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -37,7 +28,7 @@ def main() -> None:
 
     if not os.path.exists(chunks_path):
         print(f"No chunks at {chunks_path}. Build the index first:")
-        print(f"  python cli/build_index.py --kb {args.kb}")
+        print("  python cli/build_index.py")
         return
 
     chunks = load_chunks(chunks_path)
@@ -47,8 +38,7 @@ def main() -> None:
         return
 
     save_training_data(examples, config.finetune.train_file, config.finetune.valid_file)
-    print("")
-    print(f"Done. Next: python cli/finetune.py --kb {args.kb}")
+    print("\nDone. Next: python cli/finetune.py")
 
 
 if __name__ == "__main__":

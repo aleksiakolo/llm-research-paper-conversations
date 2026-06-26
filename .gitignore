@@ -12,18 +12,9 @@ htmlcov/
 .llm/
 .env
 
-# Jupyter
-.ipynb_checkpoints/
-
-# ---------------------------------------------------------------------------
-# Regenerable artifacts.
-# ---------------------------------------------------------------------------
-
-# Source documents + derived data
+# Generated data + derived artifacts
 data/papers/*
 !data/papers/.gitkeep
-data/prior_auth/*
-!data/prior_auth/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
 data/train/*
@@ -31,25 +22,13 @@ data/train/*
 data/eval/*
 !data/eval/.gitkeep
 
-# Source content that IS tracked (not generated): the ophthalmology knowledge
-# base (data/ophthalmology/) and the FHIR patient fixtures (data/fhir_patients/)
-# are committed deliberately — no ignore rule for them.
-
-# FAISS indexes (generated)
+# FAISS index (generated)
 faiss_indexes/papers/*
 !faiss_indexes/papers/.gitkeep
-faiss_indexes/prior_auth/*
-!faiss_indexes/prior_auth/.gitkeep
-faiss_indexes/ophthalmology/*
-!faiss_indexes/ophthalmology/.gitkeep
 
-# Fine-tuned adapters / model artifacts
+# Fine-tuned adapter / model artifacts
 models/finetuned_papers/*
 !models/finetuned_papers/.gitkeep
-*.pkl
-*.joblib
-*.pt
-*.bin
 *.safetensors
 *.npz
 
@@ -63,18 +42,6 @@ results/combined/*
 results/comparison/*
 !results/comparison/.gitkeep
 
-# Notebook export artifacts
-notebook.tex
-notebook.pdf
-notebook.log
-notebook.aux
-*_files/
-notebooks/*.html
-
-# Mac / local
+# Mac / logs
 .DS_Store
-
-# Logs
 *.log
-models/finetuned_ophthalmology/*
-!models/finetuned_ophthalmology/.gitkeep
