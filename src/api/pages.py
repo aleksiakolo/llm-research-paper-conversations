@@ -35,6 +35,8 @@ _CHATBOT_HTML = """<!doctype html>
   button { padding:0 18px; border:0; border-radius:8px; background:var(--accent); color:#fff;
            font-weight:600; cursor:pointer; }
   button:disabled { opacity:.5; cursor:default; }
+  #clear { background:transparent; border:1px solid var(--line); color:var(--muted); padding:0 14px; font-size:13px; }
+  #clear:hover { border-color:var(--muted); color:var(--text); }
 </style>
 </head>
 <body>
@@ -46,11 +48,12 @@ _CHATBOT_HTML = """<!doctype html>
   <div id="log"></div>
   <form id="form">
     <input type="text" id="q" placeholder="Ask about the papers..." autocomplete="off" autofocus>
+    <button id="clear" type="button">Clear</button>
     <button id="send" type="submit">Send</button>
   </form>
 </main>
 <script>
-const sessionId = (crypto.randomUUID && crypto.randomUUID()) || String(Math.random());
+let sessionId = (crypto.randomUUID && crypto.randomUUID()) || String(Math.random());
 let mode = "rag";
 const log = document.getElementById("log");
 
@@ -111,6 +114,11 @@ document.getElementById("form").addEventListener("submit", async (e) => {
     send.disabled = false;
     input.focus();
   }
+});
+
+document.getElementById("clear").addEventListener("click", () => {
+  log.innerHTML = "";
+  sessionId = (crypto.randomUUID && crypto.randomUUID()) || String(Math.random());
 });
 
 loadModes();
