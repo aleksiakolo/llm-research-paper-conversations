@@ -21,7 +21,10 @@ class Embedder:
             self.device = "cpu"
 
         print(f"[embedder] Loaded '{model_name}' on device '{self.device}'.")
-        self.dimension = self.model.get_sentence_embedding_dimension()
+        # get_sentence_embedding_dimension() can return None in some cases;
+        # ensure we store an int (fallback to 0) to satisfy static typing.
+        dim = self.model.get_sentence_embedding_dimension()
+        self.dimension = int(dim) if dim is not None else 0
 
     def embed_texts(self, texts: list[str], batch_size: int = 64) -> np.ndarray:
         show_progress = len(texts) > _PROGRESS_THRESHOLD

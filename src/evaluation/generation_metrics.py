@@ -3,7 +3,7 @@
 
 def compute_bleu(predictions, references) -> dict:
     """Corpus BLEU at n-gram orders 1, 2, and 4, scaled to [0, 1]."""
-    from sacrebleu.metrics import BLEU
+    from sacrebleu.metrics.bleu import BLEU
 
     scores = {}
     # sacrebleu wants references as a list of reference-streams; one reference
@@ -45,9 +45,17 @@ def compute_bertscore(predictions, references, model_type="distilbert-base-uncas
     # Broad except so an offline eval (no weights on disk / no network) still
     # produces a full, if degraded, report instead of crashing the run.
     try:
+        from typing import cast
+
+        import torch
         from bert_score import score
 
-        P, R, F1 = score(predictions, references, model_type=model_type, verbose=False)
+        # bert_score is untyped; its inferred return type doesn't line up with
+        # what it actually returns here (no return_hash / idf), so pin it down.
+        P, R, F1 = cast(
+            "tuple[torch.Tensor, torch.Tensor, torch.Tensor]",
+            score(predictions, references, model_type=model_type, verbose=False),
+        )
         return {
             "bertscore_precision": P.mean().item(),
             "bertscore_recall": R.mean().item(),

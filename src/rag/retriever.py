@@ -14,7 +14,7 @@ class Retriever:
         self.top_k = config.index.top_k_retrieval
         self.ready = bool(self.store.chunks)
 
-    def retrieve(self, query: str, k: int = None) -> list[tuple[TextChunk, float]]:
+    def retrieve(self, query: str, k: int | None = None) -> list[tuple[TextChunk, float]]:
         k = k or self.top_k
         return self.store.search(query, k)
 
@@ -23,5 +23,5 @@ class Retriever:
         blocks = [f"[{i + 1}] {chunk.text}" for i, (chunk, _score) in enumerate(results)]
         return "\n\n".join(blocks)
 
-    def retrieve_texts(self, query: str, k: int = None) -> list[str]:
+    def retrieve_texts(self, query: str, k: int | None = None) -> list[str]:
         return [chunk.text for chunk, _score in self.retrieve(query, k)]

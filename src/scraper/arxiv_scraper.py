@@ -39,7 +39,7 @@ def search_arxiv(query: str, max_results: int) -> list[ArxivPaper]:
                 title=result.title.strip(),
                 authors=authors,
                 abstract=result.summary.strip(),
-                pdf_url=result.pdf_url,
+                pdf_url=result.pdf_url or "",
                 published=str(result.published),
                 categories=list(result.categories),
             )

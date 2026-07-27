@@ -89,6 +89,7 @@ def _run_and_parse(command: list[str], output_dir: str, config) -> tuple:
         print("[train_mlx] Fix: install mlx-lm and retry (do not run training without it).")
         return (None, [], [])
 
+    assert process.stdout is not None  # guaranteed by stdout=subprocess.PIPE above
     for raw_line in process.stdout:
         line = raw_line.rstrip("\n")
         print(line)

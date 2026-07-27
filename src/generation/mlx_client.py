@@ -3,6 +3,7 @@
 import os
 import platform
 import time
+from typing import Any
 
 
 class MLXClient:
@@ -19,8 +20,8 @@ class MLXClient:
         self.adapter_path = adapter_path
         self.temperature = temperature
         self.max_tokens = max_tokens
-        self._model = None
-        self._tokenizer = None
+        self._model: Any = None
+        self._tokenizer: Any = None
 
     def available(self) -> bool:
         # MLX only runs on Metal (arm); without that or a trained adapter, callers
@@ -35,7 +36,10 @@ class MLXClient:
         from mlx_lm import load
 
         print(f"[mlx] Loading {self.base_model} + adapter {self.adapter_path} ...")
-        self._model, self._tokenizer = load(self.base_model, adapter_path=self.adapter_path)
+        # load() returns a 3-tuple only when return_config=True, which we don't pass;
+        # index instead of unpacking so the type-checker doesn't assume that branch.
+        loaded = load(self.base_model, adapter_path=self.adapter_path)
+        self._model, self._tokenizer = loaded[0], loaded[1]
         print("[mlx] Fine-tuned model ready.")
 
     def generate(self, prompt: str, system_prompt: str = "") -> tuple[str, float, int]:

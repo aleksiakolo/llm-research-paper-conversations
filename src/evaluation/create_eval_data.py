@@ -3,6 +3,7 @@
 import json
 import os
 import random
+from typing import Any
 
 from src.indexing.chunker import load_chunks
 
@@ -104,7 +105,7 @@ def generate_eval_data(chunks_path, output_path, n_template=20):
     # Copy so we never mutate the module-level constant.
     manual_pairs = []
     for pair in MANUAL_QA_PAIRS:
-        record = dict(pair)
+        record: dict[str, Any] = dict(pair)
         record["relevant_chunk_ids"] = []
         manual_pairs.append(record)
 

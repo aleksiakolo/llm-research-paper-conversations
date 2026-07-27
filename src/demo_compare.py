@@ -18,6 +18,7 @@ import json
 import logging
 import os
 import sys
+from typing import Any
 
 _silenced = False
 
@@ -45,7 +46,7 @@ def _silence_libraries():
     ):
         logging.getLogger(name).setLevel(logging.ERROR)
     try:
-        from huggingface_hub.utils import disable_progress_bars
+        from huggingface_hub.utils.tqdm import disable_progress_bars
 
         disable_progress_bars()
     except Exception:
@@ -150,7 +151,8 @@ _ILLUSTRATIVE = {
     "catastrophic forgetting while staying competitive with full fine-tuning.",
 }
 
-_state = {"config": None, "base": None, "mlx": None, "retriever": None}
+# Use a typed dict to avoid type-checker errors when assigning loaded objects
+_state: dict[str, Any] = {"config": None, "base": None, "mlx": None, "retriever": None}
 
 
 def _config():

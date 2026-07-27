@@ -8,6 +8,7 @@ from langchain_community.vectorstores import FAISS
 from langchain_core.prompts import PromptTemplate
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_openai import ChatOpenAI
+from pydantic import SecretStr
 
 _QA_PROMPT = PromptTemplate(
     input_variables=["context", "question"],
@@ -48,10 +49,10 @@ def _load_components(config, knowledge_base: str):
     # api_key is ignored by Ollama's OpenAI-compatible endpoint but required by the client.
     llm = ChatOpenAI(
         base_url=config.generation.ollama_base_url,
-        api_key="ollama",
+        api_key=SecretStr("ollama"),
         model=config.generation.model_name,
         temperature=config.generation.temperature,
-        max_tokens=config.generation.max_tokens,
+        max_completion_tokens=config.generation.max_tokens,
     )
     return retriever, llm
 

@@ -39,15 +39,26 @@ class FaissStore:
                 print(f"[faiss] Embedded {start + len(batch)}/{len(chunks)} chunks...")
 
         embeddings = np.vstack(batches).astype(np.float32)
+        # Ensure contiguous memory layout and 2D array for FAISS
+        embeddings = np.ascontiguousarray(embeddings)
+        if embeddings.size == 0:
+            print("[faiss] No embeddings to add; aborting add.")
+            return
         faiss.normalize_L2(embeddings)  # in-place; required for cosine via IP
-        self.index.add(embeddings)
+        # faiss monkey-patches a friendlier add(x) onto the class at runtime, which
+        # type-checkers can't see; they only see the raw SWIG add(n, x) signature.
+        self.index.add(x=embeddings)  # pyright: ignore[reportCallIssue]
         self.chunks.extend(chunks)
         print(f"[faiss] Index now holds {len(self.chunks)} chunks.")
 
     def search(self, query: str, k: int) -> list[tuple[TextChunk, float]]:
         query_vec = self.model.encode([query], convert_to_numpy=True).astype(np.float32)
         faiss.normalize_L2(query_vec)
-        distances, indices = self.index.search(query_vec, k)
+        # Same monkey-patching situation as add() above: faiss's real search(x, k)
+        # is patched in at runtime, so the type-checker only sees the raw signature.
+        distances, indices = self.index.search(  # pyright: ignore[reportCallIssue]
+            query_vec.reshape(1, -1), k
+        )
 
         # FAISS returns -1 for empty slots when k exceeds the index size.
         results = []
